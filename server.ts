@@ -22,6 +22,7 @@ import { validatePhotonicCorners } from './src/vuc/photonic';
 import { canonicalSerialize, sha256Domain } from './src/vuc/sha256';
 import { VucSqliteStore } from './src/vuc/store';
 import { detectObjectMasks, registerTutorCollabEndpoints } from './src/server/tutorCollab';
+import { registerOixHarnessEndpoints } from './src/server/oixHarness';
 
 const PORT = Number(process.env.PORT || 3000);
 const store = new VucSqliteStore();
@@ -311,6 +312,8 @@ export function createApp() {
       return res.status(status).json({ error: message });
     }
   });
+
+  registerOixHarnessEndpoints(app);
 
   return app;
 }

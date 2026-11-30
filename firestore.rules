@@ -1,0 +1,216 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'marcosdutradasilva9@gmail.com'
+      );
+    }
+
+    function isValidAgent(data) {
+      return data.keys().hasAll([
+          'agentId', 'name', 'role', 'mitStudentId', 'mitCourse',
+          'googleEmail', 'gpuProfile', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'agentId', 'name', 'role', 'mitStudentId', 'mitCourse',
+          'googleEmail', 'githubHandle', 'gpuProfile', 'driveNotebookId',
+          'colabUrl', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.agentId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 140
+        && data.mitStudentId is string && data.mitStudentId.size() >= 2 && data.mitStudentId.size() <= 64
+        && data.mitCourse is string && data.mitCourse.size() >= 2 && data.mitCourse.size() <= 64
+        && data.googleEmail is string && data.googleEmail.size() >= 3 && data.googleEmail.size() <= 180
+        && (!('githubHandle' in data) || (data.githubHandle is string && data.githubHandle.size() <= 64))
+        && data.gpuProfile in ['colab-t4-free', 'gcloud-free-e2', 'local-arm64']
+        && (!('driveNotebookId' in data) || (data.driveNotebookId is string && data.driveNotebookId.size() <= 160))
+        && (!('colabUrl' in data) || (data.colabUrl is string && data.colabUrl.size() <= 320))
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLessonPlan(data) {
+      return data.keys().hasAll([
+          'planId', 'agentId', 'courseCode', 'title',
+          'startIso', 'endIso', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'planId', 'agentId', 'courseCode', 'title',
+          'startIso', 'endIso', 'calendarEventId', 'calendarLink',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.planId)
+        && isValidId(data.agentId)
+        && data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 40
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.startIso is string && data.startIso.size() >= 8 && data.startIso.size() <= 64
+        && data.endIso is string && data.endIso.size() >= 8 && data.endIso.size() <= 64
+        && (!('calendarEventId' in data) || (data.calendarEventId is string && data.calendarEventId.size() <= 180))
+        && (!('calendarLink' in data) || (data.calendarLink is string && data.calendarLink.size() <= 320))
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOixAction(data) {
+      return data.keys().hasAll([
+          'actionId', 'actionType', 'repo', 'title',
+          'vucId', 'status', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'actionId', 'actionType', 'repo', 'title',
+          'referenceUrl', 'vucId', 'status', 'ownerUid',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.actionId)
+        && data.actionType in ['issue', 'branch', 'commit', 'pr', 'merge', 'collaborator', 'colab_notebook']
+        && data.repo is string && data.repo.size() >= 1 && data.repo.size() <= 120
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && (!('referenceUrl' in data) || (data.referenceUrl is string && data.referenceUrl.size() <= 360))
+        && data.vucId is string && data.vucId.size() >= 4 && data.vucId.size() <= 96
+        && data.status in ['executed', 'draft', 'rejected']
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Explicit admin registry
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    // Startup connection check document (read-only ping)
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, create, update, delete: if false;
+    }
+
+    // Humanized 3D MIT agent profiles (contains PII googleEmail -> owner or admin only)
+    match /agents/{agentId} {
+      allow get: if isVerifiedUser() && isValidId(agentId) && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(agentId)
+        && isValidAgent(incoming())
+        && incoming().agentId == agentId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(agentId)
+        && isValidAgent(incoming())
+        && incoming().agentId == existing().agentId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'role', 'mitStudentId', 'mitCourse',
+              'googleEmail', 'githubHandle', 'gpuProfile',
+              'driveNotebookId', 'colabUrl', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(agentId) && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // MIT Optics lesson plan events linked to parent agent
+    match /lessonPlans/{planId} {
+      allow get: if isVerifiedUser() && isValidId(planId) && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(planId)
+        && isValidLessonPlan(incoming())
+        && incoming().planId == planId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/agents/$(incoming().agentId))
+        && get(/databases/$(database)/documents/agents/$(incoming().agentId)).data.ownerUid == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidId(planId)
+        && isValidLessonPlan(incoming())
+        && incoming().planId == existing().planId
+        && incoming().agentId == existing().agentId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'courseCode', 'title', 'startIso', 'endIso',
+              'calendarEventId', 'calendarLink', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(planId) && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // Auditable OIX GitHub & Colab GPU actions (terminal state lock once executed)
+    match /oixActions/{actionId} {
+      allow get: if isVerifiedUser() && isValidId(actionId) && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(actionId)
+        && isValidOixAction(incoming())
+        && incoming().actionId == actionId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(actionId)
+        && isValidOixAction(incoming())
+        && incoming().actionId == existing().actionId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid &&
+            existing().status != 'executed' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'referenceUrl', 'vucId', 'status', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(actionId) && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+  }
+}

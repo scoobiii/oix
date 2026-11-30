@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Play, Activity, ShieldCheck, BookOpen, Sliders, Download, CheckCircle2, AlertTriangle, Box, Languages, Power, ScanSearch } from 'lucide-react';
+import { Play, Activity, ShieldCheck, BookOpen, Sliders, Download, CheckCircle2, AlertTriangle, Box, Languages, Power, ScanSearch, Users } from 'lucide-react';
 import {
   runGbsSimulation,
   validateGbsSpec,
@@ -18,8 +18,18 @@ import { OpticalGeometryPanel } from './components/OpticalGeometryPanel';
 import { TutorTranslatorPanel } from './components/TutorTranslatorPanel';
 import { RealtimeBenchDashboard } from './components/RealtimeBenchDashboard';
 import { ObjectMaskDetector } from './components/ObjectMaskDetector';
+import { AgentTeam3DStudio } from './components/AgentTeam3DStudio';
+import { OixAdminPanel } from './components/OixAdminPanel';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import {
+  buildDefaultLessonPlans,
+  DEFAULT_OIX_AGENTS,
+  type MitLessonPlanItem,
+  type OixAgentConfig,
+  type OixHarnessActionRecord,
+} from './lib/oixAgents';
 
-type ActiveTab = 'simulador' | 'cad3d' | 'vuc_optico' | 'tutor' | 'governanca';
+type ActiveTab = 'simulador' | 'cad3d' | 'vuc_optico' | 'tutor' | 'oix_studio' | 'governanca';
 type ExecTarget = 'server' | 'local';
 
 interface PresetItem {
@@ -149,6 +159,10 @@ export default function App() {
   const [powerOn, setPowerOn] = useState(true);
   const [hardwareProfile, setHardwareProfile] = useState<BenchHardwareProfile>('lab');
   const [showMaskModalInline, setShowMaskModalInline] = useState(false);
+  const [oixAgents, setOixAgents] = useState<OixAgentConfig[]>(DEFAULT_OIX_AGENTS);
+  const [oixPlans, setOixPlans] = useState<MitLessonPlanItem[]>(() => buildDefaultLessonPlans());
+  const [oixActions, setOixActions] = useState<OixHarnessActionRecord[]>([]);
+  const [pendingOixGoal, setPendingOixGoal] = useState<{ goal: string; agent: OixAgentConfig } | null>(null);
   const cadCaptureRef = useRef<(() => string | null) | null>(null);
 
   useEffect(() => {
@@ -169,6 +183,15 @@ export default function App() {
       .catch(() => {
         if (mounted) setServerOnline(false);
       });
+    fetch('/api/oix/state')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!mounted || !data) return;
+        if (Array.isArray(data.agents) && data.agents.length > 0) setOixAgents(data.agents);
+        if (Array.isArray(data.lessonPlans) && data.lessonPlans.length > 0) setOixPlans(data.lessonPlans);
+        if (Array.isArray(data.actions)) setOixActions(data.actions);
+      })
+      .catch(() => {});
     return () => {
       mounted = false;
     };
@@ -290,6 +313,7 @@ export default function App() {
   );
 
   return (
+    <ErrorBoundary>
     <div id="top" className="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-20 md:pb-8">
       {/* Top Bar Contract: 3 zones separated by gap-8, single-line controls */}
       <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-8">
@@ -344,6 +368,17 @@ export default function App() {
             }`}
           >
             Tutor N×N
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('oix_studio')}
+            className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+              activeTab === 'oix_studio'
+                ? 'border-sky-600 text-slate-900'
+                : 'border-transparent hover:text-slate-900'
+            }`}
+          >
+            Estúdio OIX 3D
           </button>
           <button
             type="button"
@@ -887,13 +922,34 @@ export default function App() {
           <TutorTranslatorPanel spec={spec} captureCadViewport={() => cadCaptureRef.current?.() ?? null} />
         )}
 
+        {activeTab === 'oix_studio' && (
+          <div className="space-y-6">
+            <AgentTeam3DStudio
+              spec={spec}
+              agents={oixAgents}
+              onProposeOixFromDialogue={(goal, agent) => setPendingOixGoal({ goal, agent })}
+            />
+            <OixAdminPanel
+              spec={spec}
+              agents={oixAgents}
+              onAgentsChange={setOixAgents}
+              lessonPlans={oixPlans}
+              onLessonPlansChange={setOixPlans}
+              actions={oixActions}
+              onActionsChange={setOixActions}
+              pendingGoal={pendingOixGoal}
+              onClearPendingGoal={() => setPendingOixGoal(null)}
+            />
+          </div>
+        )}
+
         {activeTab === 'governanca' && <GovernancePanel />}
       </main>
 
       {/* Mobile Fixed Bottom Thumb-Zone Navigation (56px, total sticky <= 112px < 15% cap) */}
       <nav
         aria-label="Navegação móvel"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-6 items-center"
       >
         <button
           type="button"
@@ -903,7 +959,7 @@ export default function App() {
           }`}
         >
           <Activity className="w-4 h-4" />
-          <span className="text-[10px] leading-none">Simulador</span>
+          <span className="text-[10px] leading-none">Sim</span>
         </button>
         <button
           type="button"
@@ -923,7 +979,7 @@ export default function App() {
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
-          <span className="text-[10px] leading-none">VUC Ópt.</span>
+          <span className="text-[10px] leading-none">VUC</span>
         </button>
         <button
           type="button"
@@ -933,7 +989,17 @@ export default function App() {
           }`}
         >
           <Languages className="w-4 h-4" />
-          <span className="text-[10px] leading-none">Tutor N×N</span>
+          <span className="text-[10px] leading-none">Tutor</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('oix_studio')}
+          className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 ${
+            activeTab === 'oix_studio' ? 'text-sky-600 font-semibold' : 'text-slate-500'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span className="text-[10px] leading-none">OIX 3D</span>
         </button>
         <button
           type="button"
@@ -943,9 +1009,10 @@ export default function App() {
           }`}
         >
           <BookOpen className="w-4 h-4" />
-          <span className="text-[10px] leading-none">MIT/VM</span>
+          <span className="text-[10px] leading-none">MIT</span>
         </button>
       </nav>
     </div>
+    </ErrorBoundary>
   );
 }

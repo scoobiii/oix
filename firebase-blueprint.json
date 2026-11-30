@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "OixAgentProfile": {
+      "title": "OixAgentProfile",
+      "description": "Humanized 3D MIT student & engineering agent profile bound to an authenticated owner session.",
+      "type": "object",
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "description": "Stable agent identifier",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "mitStudentId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "mitCourse": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "googleEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180
+        },
+        "githubHandle": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "gpuProfile": {
+          "type": "string",
+          "enum": ["colab-t4-free", "gcloud-free-e2", "local-arm64"]
+        },
+        "driveNotebookId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "colabUrl": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "agentId",
+        "name",
+        "role",
+        "mitStudentId",
+        "mitCourse",
+        "googleEmail",
+        "gpuProfile",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MitLessonPlanEvent": {
+      "title": "MitLessonPlanEvent",
+      "description": "MIT Optics lesson plan session synced to Google Calendar for an agent.",
+      "type": "object",
+      "properties": {
+        "planId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 64
+        },
+        "agentId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 64
+        },
+        "courseCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "startIso": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "endIso": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "calendarEventId": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "calendarLink": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "planId",
+        "agentId",
+        "courseCode",
+        "title",
+        "startIso",
+        "endIso",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OixHarnessAction": {
+      "title": "OixHarnessAction",
+      "description": "Auditable OIX GitHub or Colab GPU action verified with VUC v2.",
+      "type": "object",
+      "properties": {
+        "actionId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 64
+        },
+        "actionType": {
+          "type": "string",
+          "enum": ["issue", "branch", "commit", "pr", "merge", "collaborator", "colab_notebook"]
+        },
+        "repo": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "referenceUrl": {
+          "type": "string",
+          "maxLength": 360
+        },
+        "vucId": {
+          "type": "string",
+          "maxLength": 96
+        },
+        "status": {
+          "type": "string",
+          "enum": ["executed", "draft", "rejected"]
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "actionId",
+        "actionType",
+        "repo",
+        "title",
+        "vucId",
+        "status",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/OixAgentProfile" },
+      "description": "Explicit admin membership documents checked via exists()."
+    },
+    "/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/OixAgentProfile" },
+      "description": "Configurable humanized 3D MIT agent profiles owned by authenticated user."
+    },
+    "/lessonPlans/{planId}": {
+      "schema": { "$ref": "#/entities/MitLessonPlanEvent" },
+      "description": "MIT Optics lesson plan sessions linked to agent profiles and Google Calendar."
+    },
+    "/oixActions/{actionId}": {
+      "schema": { "$ref": "#/entities/OixHarnessAction" },
+      "description": "OIX GitHub & Colab GPU execution records linked to VUC certificates."
+    }
+  }
+}
