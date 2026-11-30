@@ -1,11 +1,22 @@
-<div align="center">
+# ParametrIX — Índice Principal
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+ParametrIX reúne ferramentas de engenharia, simulação numérica reproduzível e ledger criptográfico VUC (SHA-256 + Ed25519).
 
-  <h1>Built with AI Studio</h2>
+## Projetos
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+| Projeto | Descrição | Estado | Documentação |
+|---|---|---|---|
+| **GBS-ARM64** | Emulador clássico de Gaussian Boson Sampling (GBS) para Mobile ARM64 (Termux), Desktop e VM | MVP funcional implementado / verificação contínua | [`projects/gbs-arm64/README.md`](./projects/gbs-arm64/README.md) |
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Execução rápida (Mobile Termux ARM64 / Desktop / VM)
 
-</div>
+```bash
+export PATH=/usr/local/node22/bin:/usr/bin:/usr/local/bin:$PATH
+npm run onboard
+npm test -- --run
+npm run cli:gbs -- projects/gbs-arm64/spec/example-small.json --shots 2000 --seed 42
+npm run vuc:proof
+npm run dev
+```
+
+Consulte [`projects/gbs-arm64/README.md`](./projects/gbs-arm64/README.md) para o escopo completo, plano de sprints, orçamento CAPEX/OPEX, terminologia científica e critérios de aceite.

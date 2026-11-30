@@ -1,0 +1,32 @@
+{
+  "vuc_version": 2,
+  "vuc_id": "vuc-09994aed701eacab",
+  "key_id": "392f7497c07e63647ea5ad405d8922c2",
+  "domain": "gbs-arm64:reference-proof",
+  "status": "verified",
+  "runner": "x64-linux",
+  "commit": "local-workspace",
+  "duracao_ms": 38.777,
+  "timestamp": "2026-11-30T09:23:43.758Z",
+  "hash_input": "8641da0a8af47ca718cd276a50e55bb120b008ba767f8d6fe7ca3f5433db0ba7",
+  "hash_output": "7392e0374a53be4b6ed6b7f9887d412e8a0c2b83634275d470ce881107a1f4f3",
+  "hash_processo": "6ce9ec636f3296347f1b374b26a77fb9f1b6af2f8a8470aea5a4e2d611344a3c",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAL/orouaE08rOwc4elxgKq8Jt/bLgvQyQlUKIdZ/feXk=\n-----END PUBLIC KEY-----\n",
+  "assinatura_ed25519": "mfGd5x6IIabPA5DILsscBfjXUTs+poXQfbfLBpJGiWkI7/2Ky/tbFOcift3w7sZLHIkWZ3FVfIwNQrOG31wzAQ==",
+  "metrics": {
+    "instance_name": "referencia_4modos_pnr",
+    "method": "SIMULACAO_EXATA",
+    "modes": 4,
+    "shots": 2000,
+    "tvd": 0.03234499812017783,
+    "captured_mass": 0.9800280795551147,
+    "peak_rss_mb": 82.82
+  },
+  "verification": {
+    "valid": true,
+    "integrity": true,
+    "authentic": true,
+    "legacy": false,
+    "key_id": "392f7497c07e63647ea5ad405d8922c2"
+  }
+}

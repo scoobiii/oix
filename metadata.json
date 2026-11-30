@@ -1,0 +1,6 @@
+{
+  "name": "ParametrIX GBS-ARM64",
+  "description": "Emulador clássico de Gaussian Boson Sampling (GBS) para Mobile ARM64, Desktop e VM com prova criptográfica VUC SHA-256 + Ed25519.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

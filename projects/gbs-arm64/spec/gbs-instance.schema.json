@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GBSInstanceSpec",
+  "description": "Especificação JSON para instância clássica de Gaussian Boson Sampling (GBS-ARM64).",
+  "type": "object",
+  "required": ["name", "modes", "squeezing", "interferometer", "transmissivity", "detector", "shots", "seed", "method"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "modes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6,
+      "description": "Número de modos ópticos M (limite tratável exato no MVP: 1..6)"
+    },
+    "squeezing": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1.8
+      },
+      "description": "Parâmetros de compressão r_k (adimensional) por modo"
+    },
+    "interferometer": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["beamsplitter_mesh", "unitary_matrix", "identity"]
+        },
+        "couplings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["modeA", "modeB", "theta", "phi"],
+            "properties": {
+              "modeA": { "type": "integer", "minimum": 0 },
+              "modeB": { "type": "integer", "minimum": 0 },
+              "theta": { "type": "number" },
+              "phi": { "type": "number" }
+            }
+          }
+        },
+        "unitaryReal": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "number" } }
+        },
+        "unitaryImag": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "number" } }
+        }
+      }
+    },
+    "transmissivity": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "description": "Eficiência de transmissão óptica eta_k in [0, 1] por modo"
+    },
+    "detector": {
+      "type": "string",
+      "enum": ["pnr", "threshold"]
+    },
+    "photonCutoff": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 4
+    },
+    "shots": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50000
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "method": {
+      "type": "string",
+      "enum": ["SIMULACAO_EXATA", "SIMULACAO_APROXIMADA"]
+    }
+  }
+}

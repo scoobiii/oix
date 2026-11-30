@@ -1,0 +1,20 @@
+{
+  "name": "referencia_4modos_pnr",
+  "modes": 4,
+  "squeezing": [0.55, 0.55, 0.40, 0.0],
+  "interferometer": {
+    "type": "beamsplitter_mesh",
+    "couplings": [
+      { "modeA": 0, "modeB": 1, "theta": 0.7853981633974483, "phi": 0.0 },
+      { "modeA": 2, "modeB": 3, "theta": 0.7853981633974483, "phi": 0.35 },
+      { "modeA": 1, "modeB": 2, "theta": 0.62, "phi": 0.7853981633974483 },
+      { "modeA": 0, "modeB": 3, "theta": 0.45, "phi": 0.2 }
+    ]
+  },
+  "transmissivity": [0.92, 0.92, 0.88, 0.90],
+  "detector": "pnr",
+  "photonCutoff": 4,
+  "shots": 2000,
+  "seed": 42,
+  "method": "SIMULACAO_EXATA"
+}

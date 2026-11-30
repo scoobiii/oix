@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GBSBenchmarkRecord",
+  "type": "object",
+  "required": ["vuc_id", "instance_name", "method", "arch", "os", "node_version", "shots", "duracao_ms", "peak_rss_mb", "tvd"],
+  "properties": {
+    "vuc_id": { "type": "string" },
+    "instance_name": { "type": "string" },
+    "method": { "type": "string", "enum": ["SIMULACAO_EXATA", "SIMULACAO_APROXIMADA"] },
+    "arch": { "type": "string" },
+    "os": { "type": "string" },
+    "node_version": { "type": "string" },
+    "shots": { "type": "integer", "minimum": 1 },
+    "duracao_ms": { "type": "number", "minimum": 0 },
+    "peak_rss_mb": { "type": "number", "minimum": 0 },
+    "tvd": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}
