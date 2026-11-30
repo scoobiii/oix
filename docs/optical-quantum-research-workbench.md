@@ -2,118 +2,96 @@
 
 ## Scope and evidence boundary
 
-This document defines a research-to-engineering workflow for the OIX roundtable. It does not reproduce Gregory Alexandre Ferreira's thesis, claim access to the YouTube recording, or claim experimental validation. The supplied YouTube URL could not be fetched by the available web retrieval path in this run. No transcript or audio file was available to inspect. The user should provide an exported caption file (SRT/VTT/TXT) or the recording/audio file for accurate, timestamped extraction and speaker analysis.
+This document defines the research-to-engineering workflow for the OIX roundtable. It does not reproduce Gregory Alexandre Ferreira's thesis, claim access to the supplied YouTube recording, or claim experimental validation. The YouTube URL did not yield retrievable audio or captions in this session. No transcript, speaker-separated audio, or presentation slides were available to inspect. Therefore transcript extraction and slide/figure extraction remain **UNVERIFIED**. Import an authorized audio/video file or exported SRT/VTT captions to complete that work.
 
 ## Media pipeline: transcription versus voice synthesis
 
-"Melo" is treated as MeloTTS unless the user meant another model. MeloTTS is a text-to-speech (TTS) synthesizer, not an automatic speech recognition (ASR) transcription engine. Use Whisper/faster-whisper (or another ASR adapter) to transcribe the recording; use diarization (e.g. pyannote-compatible adapter) to identify speaker turns; then use MeloTTS to synthesize approved agent voices from generated text. Never label synthesized speech as the original speaker's voice. Preserve the original recording separately and keep provenance for every transcript segment.
+"Melo" is interpreted as MeloTTS. MeloTTS is text-to-speech (TTS), not speech recognition (ASR). Use Whisper/faster-whisper or another ASR adapter for transcription; use speaker diarization to identify turns; use MeloTTS only to synthesize approved agent voices. Never label synthetic agent speech as Gregory's original voice. Preserve original media separately and record provenance for each transcript segment.
 
-Pipeline:
-1. Obtain an authorized recording or YouTube-provided caption track.
-2. Extract audio without bypassing access controls; record source URL, retrieval time, media hash, duration, and rights/permission status.
-3. ASR with timestamps and language detection; retain raw transcript.
-4. Speaker diarization and manual review of names, equations, units, and technical terms.
-5. Align transcript segments with slide/video timestamps; extract figures only from frames/slides that can be lawfully used and retain source timestamps.
-6. Build a claim/evidence ledger. Separate what the presenter states, what a paper reports, and what OIX independently calculates.
-7. Generate agent voice tracks using MeloTTS only from the approved transcript/debate script, clearly marked as synthetic.
+1. Obtain an authorized recording or YouTube caption track.
+2. Record source URL, retrieval timestamp, media hash, duration, and permission status.
+3. Run Portuguese ASR with word/segment timestamps; retain the raw transcript.
+4. Diarize speakers and manually review names, equations, units, and technical terms.
+5. Align transcript segments with slide/video timestamps. Extract only figures that may lawfully be reused, retaining source timestamps and attribution.
+6. Build a claim/evidence ledger distinguishing presenter statements, published-paper results, OIX calculations, simulations, and measurements.
+7. Generate synthetic agent audio from approved debate text using MeloTTS, clearly labeled as generated voice.
 
-## Moderator: required
+## Moderator and debate protocol
 
-Use a moderator/coordinator, not unconstrained agent-to-agent free chat. The moderator:
-- owns agenda, turn order, time budget, and speaking queue;
-- asks agents to critique a specific claim and cite evidence;
-- detects duplicate arguments and requests direct rebuttal;
-- enforces uncertainty labels (PASS / FAIL / UNVERIFIED);
-- pauses debate when sources disagree or an equation lacks assumptions;
-- publishes a synthesis only after a final evidence audit.
+A moderator/coordinator is required; unconstrained agent-to-agent free chat is not reliable. The moderator owns agenda, turn order, time budget, speaking queue, claim IDs, evidence requests, and final synthesis. It requests direct rebuttals, detects duplicate arguments, enforces PASS/FAIL/UNVERIFIED, and pauses discussion when assumptions or sources are missing. Agents may propose follow-up turns, but the coordinator schedules them. Majority vote never replaces mathematical proof or experimental evidence.
 
-Agents can propose spontaneous follow-up turns, but the coordinator schedules them. This prevents circular conversation, runaway token use, and untraceable consensus. No majority vote can replace proof or experimental evidence.
-
-## Debate roles
-
-- Paper analyst: extracts equations, assumptions, device stack, fabrication steps, and measured results.
-- Independent reviewer: checks claims against cited sources and looks for missing controls.
-- Photonics designer: proposes waveguides, resonators, MZIs, electrodes, couplers, and packaging.
-- Quantum systems analyst: checks heralding, temporal modes, purity, multi-photon contamination, loss budgets, and feed-forward.
-- CAD/CAE/CAM engineer: converts approved design requirements into parametric models, simulation plans, and manufacturable outputs.
-- Verification agent: runs VUC evidence checks, Lean4 formalization, and Z3 constraint checks.
-- Moderator: controls the process and resolves scope conflicts.
+Roles: paper analyst; independent reviewer; photonics designer; quantum-systems analyst; CAD/CAE/CAM engineer; VUC/formal-verification agent; moderator.
 
 ## HVM/Bend graph representation
 
-Represent the debate and engineering trace as a typed provenance graph, not merely a chat transcript:
-- Source nodes: paper, thesis, video, slide, transcript segment, figure, dataset.
-- Claim nodes: statement, equation, parameter, assumption, measured result.
-- Derivation nodes: transformation, calculation, simulation, formal proof, review.
-- Design nodes: requirement, component, geometry, material, process, test.
-- Evidence edges: supports, contradicts, derived_from, parameterizes, validates, fabricated_by.
+Represent the debate and engineering trace as a typed provenance graph:
+- Source: paper, thesis, video, slide, transcript segment, figure, dataset.
+- Claim: statement, equation, parameter, assumption, reported measurement.
+- Derivation: symbolic transformation, calculation, simulation, formal proof, peer review.
+- Design: requirement, component, geometry, material, process, test.
+- Edges: supports, contradicts, derived_from, parameterizes, validates, fabricated_by.
 
-Bend/HVM can be explored for graph-reduction workloads and symbolic/provenance transformations. Do not assume HVM2 automatically accelerates CAD/CAE or that it is a validated solver for photonics. Benchmark graph workloads against ordinary TypeScript/Python and a symbolic graph implementation. Keep the authoritative graph schema deterministic and serializable; use HVM/Bend as an optional execution backend after equivalence tests.
+Explore Bend/HVM for graph-reduction and symbolic/provenance workloads. Do not assume HVM2 accelerates CAD/CAE or is a validated photonics solver. Benchmark against TypeScript/Python and a conventional symbolic graph implementation; run equivalence tests before treating it as an execution backend. The canonical graph remains deterministic and serializable.
 
-## VUC + Lean4 + Z3 validation
+## VUC + Lean4 + Z3
 
-VUC is the evidence orchestrator. Each claim and artifact carries source URI, retrieval timestamp, content hash, tool/version, assumptions, and status. Ed25519 signs the evidence manifest after validation.
+VUC is the evidence orchestrator. Each claim/artifact stores source URI, retrieval timestamp, content hash, tool/version, assumptions, and status. Sign the evidence manifest with Ed25519 only after configured checks.
 
-- Lean4: prove algebraic identities, unit conversions, bounds, invariants, and symbolic relationships where a formal model is available.
-- Z3: check satisfiability of design constraints, interval bounds, discrete topology choices, and conflicting requirements.
-- Numerical CAE: use domain-appropriate solvers for optical modes, RF electrodes, thermal stress, and process tolerances. Lean/Z3 do not replace Maxwell/FDTD/FEM or experimental measurement.
-- VUC gate: PASS only if required evidence and all configured checks pass; FAIL for a demonstrated contradiction; UNVERIFIED when source, model, or tool evidence is missing.
+- Lean4: prove algebraic identities, unit conversions, bounds, invariants, and symbolic relationships when the formal model is explicit.
+- Z3: check satisfiability of design constraints, intervals, discrete topology choices, and conflicting requirements.
+- Numerical CAE: use suitable eigenmode/FDTD/FEM/RF solvers for optical modes, electrodes, thermal stress, and process tolerances. Lean/Z3 do not replace Maxwell solvers or experiments.
+- VUC: PASS only when required evidence and checks pass; FAIL for a demonstrated contradiction; UNVERIFIED when sources, models, or logs are missing.
 
-Every generated result must distinguish:
-1. source-reported result;
-2. independently recomputed result;
-3. simulation result;
-4. formal proof result;
-5. measured experimental result.
+Separate source-reported, independently recomputed, simulated, formally proved, and experimentally measured results.
 
-## Initial literature comparison set
+## Literature comparison: initial evidence set
 
-The exact Gregory thesis/paper and its underlying datasets must be ingested before a direct numerical comparison can be made. Initial related sources identified:
+**Gregory Alexandre Ferreira — target thesis.** IFGW/Unicamp lists the 30 November 2026 doctoral defense titled *Modeling and design of electro-optical switches for multiplexing heralded single-photon sources in integrated lithium niobate*, supervised by Felippe Alexandre Silva Barbosa. The public event listing establishes title/date only; it is not the thesis text, data, or presentation. Obtain the thesis PDF and/or authorized defense recording before extracting Gregory's actual device parameters or conclusions.
 
-1. Gregory Alexandre Ferreira, thesis announced by IFGW/Unicamp: electro-optic switches for multiplexing heralded single-photon sources in integrated lithium niobate. Treat the event listing and public profile as metadata only, not as the thesis text.
-2. "Scalable temporal multiplexing of telecom photons via thin-film lithium niobate photonics" (Nature Communications / npj Quantum Information, 2024): reports a TFLN temporal multiplexing system at 62.2 MHz, 12 time bins, enhancement 3.37 ± 0.05, loop round-trip loss about 1.47 dB, switch bandwidth above 40 GHz, and fiber-to-fiber insertion loss below 6.8 dB. These are paper-reported values, not OIX replications.
-3. "Spectral control of nonclassical light pulses using an integrated thin-film lithium niobate modulator" (Light: Science & Applications, 2022): reports frequency shearing up to ±641 GHz and bandwidth compression from 6.55 nm to 0.35 nm using an integrated TFLN phase modulator.
-4. "Integrated Sources on Thin-Film Lithium Niobate" (Rebecca Cheng, Harvard thesis, 2024): broader platform context for EO combs, optical isolation, and hybrid laser integration.
-5. "On-chip generation and manipulation of quantum states of light in thin-film lithium niobate" (CJ Xin, Harvard thesis, 2025): broader source/QPM/frequency-conversion integration context.
+**Related published work A — temporal multiplexing in TFLN.** Çağın Ekici et al., *Scalable temporal multiplexing of telecom photons via thin-film lithium niobate photonics*, npj Quantum Information 11, 21 (published 6 February 2025), DOI/source: https://www.nature.com/articles/s41534-024-00929-3 . Reports 62.2 MHz operation, 12 temporal modes, single-photon probability enhancement 3.37 ± 0.05, approximately 1.47 dB average round-trip loop loss, and a TFLN switch bandwidth above 40 GHz. The experiment uses a silicon SFWM photon-pair source and a TFLN storage/switching loop; do not misattribute the photon-pair source material to TFLN.
 
-Comparison must use a normalized matrix: material/platform, device topology, switching mechanism, wavelength, bandwidth, Vpi, insertion loss, extinction ratio, switching speed, time-bin count, loop loss, repetition rate, heralding efficiency, single-photon probability enhancement, purity/g2, fabrication tolerances, and measurement uncertainty. Missing values remain null/UNVERIFIED; do not infer them from plots without digitization and uncertainty tracking.
+**Related published work B — spectral manipulation.** Lingyan He et al., *Spectral control of nonclassical light pulses using an integrated thin-film lithium niobate modulator*, Light: Science & Applications 11, 327 (2022), DOI/source: https://www.nature.com/articles/s41377-022-01029-7 . Reports ±641 GHz (±5.2 nm) frequency shearing and compression of a 6.55 nm photon bandwidth to 0.35 nm (43.1 GHz), factor 18.7. This is a phase-modulator/time-lens result, not the same experiment or device objective as temporal storage-loop multiplexing.
+
+**Related published work C — silicon multimode switch comparator.** Jiaqi Niu et al., *Topology-optimized silicon-based dual-mode 4 × 4 electro-optic switch*, Nanophotonics 11(21), 4869–4878 (2022), DOI: https://doi.org/10.1515/nanoph-2022-0259 . Reports 4.4 ns switching, insertion loss below 8.8 dB over 1525–1565 nm, and 50 Gbps data transmission. It is a silicon carrier-dispersion multimode interconnect switch, not a TFLN quantum-photon switch; use it as a contrast case, not a direct like-for-like winner.
+
+**Comparison limits.** The three papers address different functions: heralded-photon temporal multiplexing, quantum spectral manipulation, and classical multimode optical interconnect switching. Compare only shared metrics where definitions and measurement conditions match. Normalize at least: material/platform, topology, switching mechanism, wavelength, bandwidth, Vπ or Vπ·L, insertion loss, extinction ratio, switching time, time-bin count, loop loss, repetition rate, heralding efficiency, photon probability enhancement, purity/g²(0), fabrication tolerance, and uncertainty. Missing values remain null/UNVERIFIED. Digitize plots only with traceable method and uncertainty. The exact Gregory-vs-literature numerical comparison remains UNVERIFIED until his thesis/paper and supplementary data are ingested.
 
 ## Parametric optical CAD/CAE/CAM
 
-Build reusable parametric families, with explicit units and coordinate conventions:
+Build reusable parametric families with explicit units, coordinate frames, and material stack:
 - TFLN straight/rib waveguide cross-section and bends;
-- Mach–Zehnder interferometer (MZI) 2x2 electro-optic switch;
+- Mach–Zehnder interferometer 2×2 EO switch;
 - traveling-wave electrodes and RF launches;
-- ring/resonator and delay/storage loop;
+- resonator and delay/storage loop;
 - directional coupler, splitter/combiner, grating coupler;
 - fiber array, chip/package, RF pads, thermal/control interfaces.
 
-Each CAD model exposes parameters such as film thickness, etch depth, waveguide width, sidewall angle, bend radius, gap, electrode spacing/width/thickness, dielectric stack, interaction length, crystal cut/orientation, and target wavelength. Parameters are design inputs, not claims of foundry capability.
+Expose film thickness, etch depth, waveguide width, sidewall angle, bend radius, coupling gap, electrode spacing/width/thickness, dielectric stack, interaction length, crystal cut/orientation, and target wavelength. Values are inputs or sourced constraints, not assumed foundry capabilities.
 
 CAE gates:
-- eigenmode and effective-index analysis;
-- propagation/bend/coupling loss;
-- electro-optic overlap and Vpi·L;
+- eigenmode/effective-index and propagation analysis;
+- bend/coupling loss and scattering estimates;
+- electro-optic overlap and Vπ·L;
 - RF impedance, velocity matching, and bandwidth;
 - MZI transfer function, extinction ratio, and switching transient;
-- thermal drift and stress;
-- tolerance/Monte Carlo sensitivity;
-- quantum system loss budget, temporal-bin fidelity, heralding and multi-photon metrics.
+- thermal drift/stress;
+- tolerance and Monte Carlo sensitivity;
+- quantum loss budget, temporal-bin fidelity, heralding efficiency, and multiphoton metrics.
 
-CAM/fabrication outputs:
-- GDSII/OASIS mask layout through a verified photonic PDK;
-- process layer map and design-rule checks;
-- STEP for package/mechanical interfaces;
-- BOM, process traveler, inspection points, and test coupon layouts.
-Do not generate foundry-ready claims until a target PDK, design rules, and process stack are supplied.
+CAM outputs:
+- GDSII/OASIS layout against a verified photonic PDK;
+- layer map and design-rule checks;
+- STEP package/mechanical interfaces;
+- BOM, process traveler, inspection points, and test coupons.
+Do not label output foundry-ready until target PDK, design rules, and process stack are supplied and DRC passes.
 
 ## Acceptance criteria
 
-- Transcript has timestamped segments, provenance, and human-reviewed technical terms.
-- Every comparison number is linked to a source passage/table/figure.
-- Every plotted value includes digitization method and uncertainty, if extracted from a graph.
-- Lean4 and Z3 checks have reproducible source and logs.
-- CAD models have parameter schema, units, and independent geometry checks.
-- CAE results identify solver, mesh/convergence, boundary conditions, material model, and version.
-- CAM export passes the target PDK DRC and is not labeled fabrication-ready before foundry review.
+- Transcript has timestamps, provenance, diarization confidence, and human-reviewed technical terms.
+- Every comparison number links to a source passage/table/figure.
+- Every plot-derived value records digitization method and uncertainty.
+- Lean4/Z3 checks include reproducible source and logs.
+- CAD models have parameter schemas, units, and independent geometry checks.
+- CAE results identify solver/version, mesh/convergence, boundary conditions, and material model.
+- CAM passes target PDK DRC and foundry review before fabrication claims.
 - VUC evidence manifest is complete and signed; otherwise status remains UNVERIFIED.
