@@ -1,6 +1,6 @@
 # OIX — inventário fotônico e ecossistema externo
 
-**Revisão:** 1.0 · **Estado:** catálogo de requisitos e pesquisa; não declara dispositivos fabricados.  
+**Revisão:** 1.0 · **Estado:** catálogo de requisitos e pesquisa; não declara dispositivos fabricados.
 **Ownership:** OIX mantém taxonomia fotônica, literatura, claims científicos e trade studies. ParametrIX mantém CAD/CAE/CAM e integração do produto. VUC verifica evidências. HIX orquestra agentes.
 
 ## 1. Escopo
