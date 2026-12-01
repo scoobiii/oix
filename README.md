@@ -4,12 +4,17 @@ OIX is the domain-specialized optical and photonics computing ecosystem in the P
 
 ## Current delivery boundary
 
-The open PR #1 establishes the first multi-agent roundtable protocol foundation:
+PR #1 merged the first multi-agent roundtable protocol foundation:
 - room/session, turn, transcript, interruption, caption and broadcast event contracts;
 - deterministic round-robin scheduling over existing agent identities;
 - unit tests and a dedicated contract CI workflow.
 
 This foundation does **not** claim a production LLM adapter, microphone/ASR/TTS pipeline, YouTube OAuth/Live publisher or end-to-end live broadcast. Those remain separate delivery phases and require runtime evidence.
+
+## Photonic ecosystem inventory
+
+- [PIC device inventory, optical-gate taxonomy, external optical modules, chargers, docks, instrumentation and manufacturing boundaries](./docs/photonic-ecosystem/DEVICE-AND-EXTERNAL-COMPONENT-INVENTORY.md)
+- The inventory is a requirements/research catalog. UNKNOWN does not mean implemented; a paper result is not a product measurement.
 
 ## Domain ownership
 
