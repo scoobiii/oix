@@ -12,7 +12,12 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/gbs/**/*.ts', 'src/vuc/**/*.ts', 'src/kernel/**/*.ts'],
+      include: [
+        'src/gbs/**/*.ts',
+        'src/vuc/**/*.ts',
+        'src/kernel/**/*.ts',
+        'src/chat/**/*.ts',
+      ],
       reporter: ['text', 'json-summary'],
     },
   },

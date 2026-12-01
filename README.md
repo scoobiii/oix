@@ -1,22 +1,30 @@
-# ParametrIX — Índice Principal
+# OIX — Optical / Photonics Ecosystem
 
-ParametrIX reúne ferramentas de engenharia, simulação numérica reproduzível e ledger criptográfico VUC (SHA-256 + Ed25519).
+OIX is the domain-specialized optical and photonics computing ecosystem in the ParametrIX family. It owns photonics-specific tools, workflows, integration capabilities and research curation.
 
-## Projetos
+## Current delivery boundary
 
-| Projeto | Descrição | Estado | Documentação |
-|---|---|---|---|
-| **GBS-ARM64** | Emulador clássico de Gaussian Boson Sampling (GBS) para Mobile ARM64 (Termux), Desktop e VM | MVP funcional implementado / verificação contínua | [`projects/gbs-arm64/README.md`](./projects/gbs-arm64/README.md) |
+The open PR #1 establishes the first multi-agent roundtable protocol foundation:
+- room/session, turn, transcript, interruption, caption and broadcast event contracts;
+- deterministic round-robin scheduling over existing agent identities;
+- unit tests and a dedicated contract CI workflow.
 
-## Execução rápida (Mobile Termux ARM64 / Desktop / VM)
+This foundation does **not** claim a production LLM adapter, microphone/ASR/TTS pipeline, YouTube OAuth/Live publisher or end-to-end live broadcast. Those remain separate delivery phases and require runtime evidence.
 
-```bash
-export PATH=/usr/local/node22/bin:/usr/bin:/usr/local/bin:$PATH
-npm run onboard
-npm test -- --run
-npm run cli:gbs -- projects/gbs-arm64/spec/example-small.json --shots 2000 --seed 42
-npm run vuc:proof
-npm run dev
-```
+## Domain ownership
 
-Consulte [`projects/gbs-arm64/README.md`](./projects/gbs-arm64/README.md) para o escopo completo, plano de sprints, orçamento CAPEX/OPEX, terminologia científica e critérios de aceite.
+- **OIX:** optical/photonics domain tools, workflows and research references.
+- **ParametrIX:** generic engineering platform, HMI and CAD/CAE/CAM.
+- **HIX:** Harness runtime integrated into ParametrIX; MCP client and LLM adapters.
+- **VUC:** independent verification engines, evidence and verification CI.
+
+## Research and references
+
+- [TFLN / LNOI reference paper catalog](./docs/research/TFLN-REFERENCE-CATALOG.md)
+- [BibTeX reference records](./docs/research/tfln-photonics.bib)
+- [Multi-agent roundtable delivery boundary](./docs/multiagent-roundtable-live.md)
+- [Optical quantum research workbench](./docs/optical-quantum-research-workbench.md)
+
+## Engineering policy
+
+A paper citation is not a process recipe, PDK, DRC rule, foundry qualification or experimental validation of an OIX implementation. Keep source measurements, simulations, analytical estimates and synthetic fixtures explicitly distinguished. Mirror a paper PDF only when the exact version has an explicit redistribution license; otherwise link to the DOI or authorized repository.
