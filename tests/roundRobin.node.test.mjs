@@ -28,8 +28,16 @@ test('rejects malformed scheduler state without throwing incidental TypeErrors',
   assert.throws(() => scheduleNextTurn({ agentIds: [], nextIndex: 0, sequence: 1 }), /without agents/);
   assert.throws(() => scheduleNextTurn({ agentIds: ['clara', ' '], nextIndex: 0, sequence: 1 }), /non-empty strings/);
   assert.throws(() => scheduleNextTurn({ agentIds: ['clara', 'clara'], nextIndex: 0, sequence: 1 }), /unique/);
+  assert.throws(() => scheduleNextTurn({ agentIds: ['clara', ' clara '], nextIndex: 0, sequence: 1 }), /unique/);
   assert.throws(() => scheduleNextTurn({ agentIds: ['clara'], nextIndex: 1, sequence: 1 }), /cursor/);
   assert.throws(() => scheduleNextTurn({ agentIds: ['clara'], nextIndex: 0, sequence: Number.MAX_SAFE_INTEGER + 1 }), /sequence/);
+  assert.throws(() => scheduleNextTurn({ agentIds: ['clara'], nextIndex: 0, sequence: Number.MAX_SAFE_INTEGER }), /cannot advance/);
+});
+
+test('canonicalizes valid persisted agent IDs in the scheduled state', () => {
+  const scheduled = scheduleNextTurn({ agentIds: [' clara ', 'kenji'], nextIndex: 0, sequence: 1 });
+  assert.equal(scheduled.agentId, 'clara');
+  assert.deepEqual(scheduled.nextState.agentIds, ['clara', 'kenji']);
 });
 
 test('does not mutate caller-owned state or its agent list', () => {

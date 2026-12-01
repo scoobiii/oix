@@ -26,6 +26,13 @@ describe('OIX round-robin turn scheduler', () => {
     expect(() => createRoundRobinState(['clara', 'clara'])).toThrow(/unique/);
   });
 
+  it('rejects normalized duplicates and does not emit unsafe sequence state', () => {
+    expect(() => scheduleNextTurn({ agentIds: ['clara', ' clara '], nextIndex: 0, sequence: 1 }))
+      .toThrow(/unique/);
+    expect(() => scheduleNextTurn({ agentIds: ['clara'], nextIndex: 0, sequence: Number.MAX_SAFE_INTEGER }))
+      .toThrow(/cannot advance/);
+  });
+
   it('does not mutate the input state', () => {
     const state = createRoundRobinState(['clara', 'kenji']);
     scheduleNextTurn(state);

@@ -28,4 +28,3 @@ This foundation does **not** claim a production LLM adapter, microphone/ASR/TTS 
 ## Engineering policy
 
 A paper citation is not a process recipe, PDK, DRC rule, foundry qualification or experimental validation of an OIX implementation. Keep source measurements, simulations, analytical estimates and synthetic fixtures explicitly distinguished. Mirror a paper PDF only when the exact version has an explicit redistribution license; otherwise link to the DOI or authorized repository.
-

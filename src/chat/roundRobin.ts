@@ -36,7 +36,8 @@ export function scheduleNextTurn(state: RoundRobinState): ScheduledTurn {
   if (state.agentIds.some((id) => typeof id !== 'string' || id.trim().length === 0)) {
     throw new Error('Round-robin agent identities must be non-empty strings.');
   }
-  if (new Set(state.agentIds).size !== state.agentIds.length) {
+  const normalizedAgentIds = state.agentIds.map((id) => id.trim());
+  if (new Set(normalizedAgentIds).size !== normalizedAgentIds.length) {
     throw new Error('Round-robin agent identities must be unique.');
   }
   if (!Number.isSafeInteger(state.nextIndex) || state.nextIndex < 0 || state.nextIndex >= state.agentIds.length) {
@@ -45,10 +46,13 @@ export function scheduleNextTurn(state: RoundRobinState): ScheduledTurn {
   if (!Number.isSafeInteger(state.sequence) || state.sequence < 1) {
     throw new Error('Turn sequence must be a positive safe integer.');
   }
+  if (state.sequence === Number.MAX_SAFE_INTEGER) {
+    throw new Error('Turn sequence cannot advance beyond the maximum safe integer.');
+  }
 
-  const agentId = state.agentIds[state.nextIndex];
+  const agentId = normalizedAgentIds[state.nextIndex];
   const nextState = {
-    agentIds: [...state.agentIds],
+    agentIds: normalizedAgentIds,
     nextIndex: (state.nextIndex + 1) % state.agentIds.length,
     sequence: state.sequence + 1,
   };
