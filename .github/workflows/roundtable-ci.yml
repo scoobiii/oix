@@ -28,5 +28,5 @@ jobs:
       - name: Verify patch whitespace
         run: git diff --check
 
-      - name: Execute round-robin contract tests
-        run: node --experimental-strip-types --test tests/roundRobin.node.test.mjs
+      - name: Execute round-robin tests with native Node.js coverage
+        run: node --experimental-test-coverage --experimental-strip-types --test tests/roundRobin.node.test.mjs
