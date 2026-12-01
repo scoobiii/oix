@@ -1,7 +1,8 @@
 # Photonic Device and Optical Ecosystem Scope
 
-**Status:** domain taxonomy and research requirements; not a fabricated-device inventory.  
-**Owner:** OIX — photonics domain knowledge and research catalog.  
+**Status:** domain taxonomy and research requirements; not a fabricated-device inventory.
+
+**Owner:** OIX — photonics domain knowledge and research catalog.
 **Policy:** ZERO MOCK / ZERO FAKE.
 
 ## 1. Scope
