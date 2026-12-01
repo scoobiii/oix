@@ -1,5 +1,5 @@
 /**
- * Deterministic, sequential round-robin turn selection.
+ * Deterministic round-robin turn selection.
  * The coordinator owns the cursor; this helper does not call an LLM or emit audio.
  */
 
@@ -16,10 +16,13 @@ export interface ScheduledTurn {
 }
 
 export function createRoundRobinState(agentIds: string[]): RoundRobinState {
-  const normalized = agentIds.map((id) => id.trim());
-  if (normalized.length === 0 || normalized.some((id) => id.length === 0)) {
+  if (!Array.isArray(agentIds) || agentIds.length === 0) {
     throw new Error('A roundtable requires at least one non-empty agentId.');
   }
+  if (agentIds.some((id) => typeof id !== 'string' || id.trim().length === 0)) {
+    throw new Error('Roundtable agentIds must be non-empty strings.');
+  }
+  const normalized = agentIds.map((id) => id.trim());
   if (new Set(normalized).size !== normalized.length) {
     throw new Error('Roundtable agentIds must be unique.');
   }
@@ -27,14 +30,20 @@ export function createRoundRobinState(agentIds: string[]): RoundRobinState {
 }
 
 export function scheduleNextTurn(state: RoundRobinState): ScheduledTurn {
-  if (state.agentIds.length === 0) {
+  if (!state || typeof state !== 'object' || !Array.isArray(state.agentIds) || state.agentIds.length === 0) {
     throw new Error('Cannot schedule a turn without agents.');
   }
-  if (!Number.isInteger(state.nextIndex) || state.nextIndex < 0 || state.nextIndex >= state.agentIds.length) {
+  if (state.agentIds.some((id) => typeof id !== 'string' || id.trim().length === 0)) {
+    throw new Error('Round-robin agent identities must be non-empty strings.');
+  }
+  if (new Set(state.agentIds).size !== state.agentIds.length) {
+    throw new Error('Round-robin agent identities must be unique.');
+  }
+  if (!Number.isSafeInteger(state.nextIndex) || state.nextIndex < 0 || state.nextIndex >= state.agentIds.length) {
     throw new Error('Round-robin cursor is out of range.');
   }
-  if (!Number.isInteger(state.sequence) || state.sequence < 1) {
-    throw new Error('Turn sequence must be a positive integer.');
+  if (!Number.isSafeInteger(state.sequence) || state.sequence < 1) {
+    throw new Error('Turn sequence must be a positive safe integer.');
   }
 
   const agentId = state.agentIds[state.nextIndex];
