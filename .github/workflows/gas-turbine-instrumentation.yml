@@ -1,0 +1,20 @@
+name: oix-turbine-instrumentation-contract
+on:
+  pull_request:
+    paths:
+      - "docs/integration/gas-turbine/**"
+      - ".github/workflows/gas-turbine-instrumentation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schema-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate interface fixture
+        run: |
+          python -m json.tool docs/integration/gas-turbine/optical-measurement.json >/dev/null
