@@ -11,6 +11,7 @@ import {
   computeSnellFresnel,
 } from '../gbs/opticsLab';
 import { validateOpticalGeometry } from '../vuc/opticalGeometricValidator';
+import { CAD_CAE_CAM_LABELS } from './cadCaeCamLabels';
 
 type EngineeringMode = 'cad' | 'cae' | 'cam' | 'assembled';
 type ViewDimension = '3d' | '2d';
@@ -806,6 +807,9 @@ export const CadCaeCamViewport: React.FC<CadCaeCamViewportProps> = ({ spec, onRe
             Lente N-BK7 f={opticalReport.lens_profile.focalLengthMm} mm · R_min guia={opticalReport.metrics.min_waveguide_bend_radius_mm} mm ·{' '}
             {spec.modes} modos · η médio {(meanTransmissivity * 100).toFixed(0)}%
           </p>
+          <p role="note" className="text-[11px] text-amber-800 mt-1">
+            {CAD_CAE_CAM_LABELS.geometry}
+          </p>
         </div>
         <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md">
           <button
@@ -1057,6 +1061,9 @@ export const CadCaeCamViewport: React.FC<CadCaeCamViewportProps> = ({ spec, onRe
 
       {/* Deterministic CAD / CAE / CAM + MIT OCW Optical Coupling Readouts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <p role="note" className="lg:col-span-3 text-[11px] text-amber-800">
+          {CAD_CAE_CAM_LABELS.estimates}
+        </p>
         <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-2">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold text-slate-900">CAD &amp; CAE Estrutural / Térmico</h3>
@@ -1124,6 +1131,9 @@ export const CadCaeCamViewport: React.FC<CadCaeCamViewportProps> = ({ spec, onRe
               L={benchMetrics.toolpathLengthMm} mm
             </span>
           </div>
+          <p role="note" className="text-[11px] text-amber-800">
+            {CAD_CAE_CAM_LABELS.gcode}
+          </p>
           <pre className="h-[104px] overflow-y-auto bg-slate-900 text-slate-100 p-2.5 rounded font-mono text-[10px] leading-relaxed">
             {benchMetrics.gcodeLines.slice(0, 18).join('\n')}
           </pre>
