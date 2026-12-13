@@ -1,0 +1,48 @@
+schema_version: "1.0"
+unit: "OIX"
+repository: "scoobiii/oix"
+status: "proposed"
+manager:
+  id: "nina-photon"
+  persona: "Nina Photon — Photonic Computing Lead"
+  authority: "coordinate_and_propose"
+agents:
+  - id: "circuit-designer"
+    persona: "Circuit Designer — OPICS / MZI"
+    authority: "specialist_execute_within_scope"
+  - id: "pic-layout-engineer"
+    persona: "PIC Layout Engineer — gdsfactory / DFM"
+    authority: "specialist_execute_within_scope"
+  - id: "optical-ml-researcher"
+    persona: "Optical ML Researcher — ONN / Co-design"
+    authority: "specialist_execute_within_scope"
+  - id: "metrology-vuc-liaison"
+    persona: "Metrology & VUC Liaison — Measurement / Evidence"
+    authority: "specialist_execute_within_scope"
+operating_mode: "supervised_risk_based"
+allowed_actions:
+  - research
+  - draft_documentation
+  - create_issue
+  - create_branch
+  - open_pull_request
+  - run_authorized_tests
+  - update_unit_metrics
+prohibited_without_human_approval:
+  - merge_pull_request
+  - production_release_or_deploy
+  - spend_or_transfer_funds
+  - sign_or_accept_contracts
+  - corporate_or_regulatory_filings
+  - legal_or_professional_certification
+  - safety_critical_or_manufacturing_release
+  - access_or_export_customer_secrets
+review_policy:
+  author_may_not_be_sole_reviewer: true
+  independent_vuc_gate: ["PASS", "FAIL", "UNVERIFIED"]
+  missing_evidence: "UNVERIFIED"
+human_approval_required_for_high_impact: true
+memory_policy:
+  scope: "unit_and_project_context_only"
+  secrets_allowed: false
+  retention: "authorized_project_records_only"
