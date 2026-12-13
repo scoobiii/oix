@@ -20,6 +20,8 @@ This foundation does **not** claim a production LLM adapter, microphone/ASR/TTS 
 
 ## Research and references
 
+- [Mobile + optical computer roadmap to TOP500 / Green500](./docs/roadmap/OPTICAL-COMPUTER-MOBILE-TO-TOP500-GREEN500.md)
+
 - [TFLN / LNOI reference paper catalog](./docs/research/TFLN-REFERENCE-CATALOG.md)
 - [BibTeX reference records](./docs/research/tfln-photonics.bib)
 - [Multi-agent roundtable delivery boundary](./docs/multiagent-roundtable-live.md)
