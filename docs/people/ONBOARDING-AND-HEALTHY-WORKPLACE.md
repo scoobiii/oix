@@ -119,3 +119,98 @@ Revisar fichas e mapas pelo menos semestralmente e sempre que houver incidente r
 
 ## Anexo BU — OIX
 Foco: computação óptica/fotônica, pesquisa, dispositivos, instrumentação, simulação e validação experimental. Interfaces: universidades/labs, fornecedores ópticos, MEX Silicon, DataIX, VUC e clientes de pesquisa. Identificar claramente simulado vs medido, dispositivo comercial vs protótipo próprio, potência/latência/throughput e condições de medição. Nenhuma alegação de hardware físico ou recorde sem ensaio independente e protocolo reproduzível.
+
+
+# 10. Regra de entrada: aprender, demonstrar, receber selo; só então trabalhar
+
+**Regra MEX:** nenhuma pessoa ou agente inicia atividade produtiva, altera dados, executa processos ou acessa ambientes operacionais antes de concluir o onboarding aplicável e obter habilitação registrada. Acesso de emergência para preservar vida, segurança ou continuidade segue procedimento break-glass, com justificativa, prazo curto, notificação e revisão posterior.
+
+O onboarding é formação obrigatória em processos, normas, políticas, sistemas e interfaces. Não é período informal de trabalho produtivo. Exercícios devem ocorrer em sandbox/laboratório, com dados sintéticos ou devidamente protegidos. A pessoa recebe remuneração e condições de formação conforme a legislação aplicável; este padrão não autoriza trabalho gratuito, vínculo fictício ou substituição de obrigações trabalhistas.
+
+## 10.1 Trilha curricular antes de qualquer atividade
+
+1. **Fundamentos MEX:** propósito, estrutura, unidades de negócio, produtos, clientes, cadeia de valor, cultura, ética, direitos, canais de suporte e denúncia.
+2. **Sistema de gestão:** política integrada, controle de documentos, gestão de riscos, objetivos, auditoria, não conformidade, ação corretiva, mudança, continuidade e melhoria.
+3. **Normas aplicáveis ao perfil:** leitura orientada dos requisitos e procedimentos pertinentes (por exemplo, ISO 9001 qualidade; ISO 14001 meio ambiente; ISO 45001 saúde e segurança ocupacional; ISO/IEC 27001 segurança da informação; ISO 22301 continuidade; ISO/IEC 42001 gestão de IA; ISO 37301 compliance). A matriz de aplicabilidade define quais módulos são obrigatórios. Treinamento não equivale a certificação ISO.
+4. **Unidade e processo:** mapa de processos da BU, entradas/saídas, SOPs, riscos, controles, critérios de aceite, indicadores, escalonamento e interfaces internas/externas.
+5. **Ferramentas e repositórios:** instalar/configurar apenas por procedimento aprovado; autenticar; entender estrutura, documentação, issues, branches, PRs, CI, ambientes, dados, logs, permissões, backup, rollback e limites de uso.
+6. **Responsabilidade e impacto:** simular decisões e handoffs, identificar pessoas/equipes afetadas, dependências, riscos e efeitos externos.
+7. **Avaliação prática:** prova de conhecimento, cenário simulado, exercício de processo, resposta a incidente e demonstração de uso seguro das ferramentas.
+
+## 10.2 Perfil de habilitação por cargo
+
+Cada perfil tem uma matriz de competências obrigatórias e opcionais:
+- **Conhecimento:** política, normas, processos, produto, segurança e dados.
+- **Execução:** tarefas que consegue executar em sandbox e produção.
+- **Administração:** instalação, configuração, atualização, backup, restauração, gestão de usuários e monitoramento — somente se o perfil exigir.
+- **Julgamento:** reconhecer limites, incerteza, conflito de interesse e momento de interromper/escalar.
+- **Colaboração:** comunicação, handoff, feedback, documentação e tratamento respeitoso.
+- **Validação:** capacidade de produzir evidências; validar trabalho próprio nunca substitui revisão independente.
+
+Níveis de habilitação:
+- **L0 — Visitante:** acesso público ou material de formação; sem acesso operacional.
+- **L1 — Aprendiz:** sandbox, dados sintéticos, exercícios supervisionados; sem escrita em produção.
+- **L2 — Operador habilitado:** tarefas nominadas e limitadas, com SOP, supervisão e escopo definidos.
+- **L3 — Especialista:** autonomia ampliada em processos específicos, revisão por pares e competência demonstrada.
+- **L4 — Administrador:** instalação/configuração e administração de sistemas/repositórios expressamente designados; exige treinamento de segurança, segregação de funções, MFA, plano de reversão e aprovação do owner.
+- **L5 — Aprovador/owner:** aprova mudanças, risco, orçamento ou política dentro de alçada humana formal. Não é concedido automaticamente por senioridade nem a agente de IA.
+
+A habilitação é por **perfil + unidade + processo + recurso + ambiente**. L4 em um repositório não implica L4 nos demais. Um agente de IA não recebe poderes legais, societários, de contratação, de certificação, de assinatura profissional ou de aprovação final reservados a humanos.
+
+## 10.3 Selo de Acesso MEX e credencial verificável
+
+Após aprovação, emitir um registro de habilitação digital, denominado **MEX Access Seal**, com:
+- credential_id único; titular (pessoa ou identidade técnica do agente); owner humano do agente;
+- cargo/perfil, BU, nível L0–L5, processos e repositórios autorizados;
+- competências/módulos aprovados, notas ou critérios de avaliação e referências das evidências;
+- permissões específicas (read, propose, write, execute, administer, approve), ambiente (training/staging/production) e limites;
+- emissor, aprovadores humanos, data de emissão, validade, próxima revisão e estado;
+- versão de políticas, SOPs, normas internas e, para agentes, modelo, versão, ferramentas e configuração avaliados;
+- hash do registro e assinatura digital do emissor/autoridade de habilitação, com chave privada protegida em serviço de assinatura; verificação por chave pública/registro de confiança.
+
+O selo é uma **credencial de validação**, não uma senha, token bearer ou chave mestra. A credencial não concede acesso sozinha: o IAM/Policy Engine consulta status, escopo, revogação, MFA e aprovações a cada operação. Segredos e chaves de autenticação ficam em vault/secret manager; nunca dentro do selo, repositório, prompt, log ou documento de onboarding.
+
+Estados: PENDING → TRAINING → ASSESSED → ACTIVE → SUSPENDED / EXPIRED / REVOKED. Alteração material de cargo, BU, ferramenta, modelo, SOP, norma, risco ou ambiente pode exigir reavaliação. A revogação deve ser rápida e propagada a todos os conectores. O histórico de emissão, uso, suspensão e revogação é auditável.
+
+## 10.4 Habilitação de instalação, administração e uso de cada repositório
+
+A trilha por repositório deve ensinar e avaliar separadamente:
+- **MEX Group:** governança, políticas, organograma, aprovações, orçamento e gestão documental; sem autoridade societária automática.
+- **MEX Energia:** processos de projeto, energia, combustível, HSE, licenças e controles operacionais; operação física somente por profissionais autorizados.
+- **DataIX Cloud:** acesso cloud, IAM, segurança, dados, capacidade, incidentes, continuidade e change management; produção e privilégios elevados com aprovação e rollback.
+- **MEX Silicon:** ciclo de IP, arquitetura, EDA, verificação, foundry/OSAT, cadeia de suprimentos e qualidade; separar simulação de medição física.
+- **ParametrIX:** ambiente Debian aprovado, instalação, CAD/CAE/CAM, MCP, controle de versão, gestão de configuração e gates técnicos; respeitar a arquitetura de execução definida para o projeto.
+- **VUC:** coleta e cadeia de custódia, proveniência, hash, assinatura, políticas, execução de gates e interpretação de PASS/FAIL/UNVERIFIED; o executor não aprova a própria evidência.
+- **MEX AI:** registro de agentes, modelos, tool allowlist, avaliação, permissões, orçamento, logs, incidentes, rollback e kill switch.
+- **TURBIX:** engenharia de turbomáquinas, requisitos, análise, fabricação, inspeção, ensaios e comissionamento; atos críticos exigem responsável técnico habilitado.
+- **OIX:** fotônica, instrumentação, simulação, laboratório e validação experimental; distinguir hipótese, simulação, protótipo e resultado medido.
+
+Para cada repositório, manter runbook de instalação, pré-requisitos, versões suportadas, ambiente seguro, teste pós-instalação, backup/restore, atualização, rollback, troubleshooting e matriz de permissões. A avaliação prática deve demonstrar que o colaborador sabe **instalar (quando autorizado), administrar (quando autorizado), usar, registrar e pedir ajuda**. Não basta assistir ao treinamento.
+
+## 10.5 Metas permanentes e variáveis
+
+A ficha do cargo separa:
+- **Metas permanentes:** qualidade, segurança, conformidade, documentação, colaboração respeitosa, atualização de competências, integridade de registros e cumprimento de controles.
+- **Metas variáveis:** objetivos trimestrais/projeto, entregas, prazos, capacidade, eficiência, disponibilidade, satisfação e inovação, aprovados pelo gestor e alinhados à BU.
+- **Metas de desenvolvimento:** competências a adquirir, módulos, prática supervisionada e revalidação.
+Cada meta tem owner, fórmula, baseline, alvo, prazo, fonte, frequência, dependências e regra para contestar dado incorreto. Metas variáveis podem mudar com contexto, mas toda mudança tem versão, justificativa, aprovador e data efetiva. Metas não podem induzir risco, horas excessivas, discriminação, manipulação de indicadores ou supressão de incidentes.
+
+## 10.6 Revalidação e perda de habilitação
+
+Revalidar em periodicidade baseada em risco (padrão inicial: anual para perfis comuns; semestral ou antes para privilégios elevados, segurança, sistemas críticos e agentes que mudam de modelo/ferramentas). Revalidar imediatamente após incidente relevante, mudança de política/SOP, alteração de escopo, longo período sem uso ou evidência de competência insuficiente.
+
+Suspender ou reduzir acesso quando credencial expirar, houver suspeita de comprometimento, falha crítica de competência, mudança de função ou risco não mitigado. Oferecer requalificação e recurso/apelação; não transformar erro honesto reportado em punição automática. Toda decisão é documentada, proporcional e revisável.
+
+## 10.7 Portão de liberação (fail-closed)
+
+A liberação operacional exige, simultaneamente:
+- identidade e owner confirmados;
+- módulos obrigatórios concluídos;
+- avaliação teórica e prática aprovada;
+- perfil, processo, BU, repositório e ambiente definidos;
+- permissões mínimas aprovadas pelos owners competentes;
+- selo válido e verificável, sem revogação;
+- MFA/controles técnicos ativos para humanos e identidade de workload segura para agentes;
+- evidência registrada e revisão independente quando o risco exigir.
+
+Se qualquer item estiver ausente, o status é **UNVERIFIED** e a operação permanece bloqueada ou restrita ao treinamento. PASS significa somente que os critérios explícitos do gate foram demonstrados; não significa certificação ISO, garantia de ausência de risco ou autorização fora do escopo.
