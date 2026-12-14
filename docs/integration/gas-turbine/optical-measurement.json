@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "interface_id": "OIX-GT-OPTICAL-MEASUREMENT-001",
+  "domain_owner": "OIX",
+  "consumer": "ParametrIX",
+  "orchestrator": "HIX",
+  "verification_owner": "VUC",
+  "measurement": {
+    "modality": "fiber_bragg_grating",
+    "component_ref": "GT-NG-INDUSTRIAL-001/component/replace-me",
+    "quantity": "temperature_or_strain",
+    "unit": "REQUIRED",
+    "timestamp_utc": "REQUIRED",
+    "sample_rate_hz": null,
+    "calibration_record_uri": "REQUIRED",
+    "calibration_revision": "REQUIRED",
+    "uncertainty": null,
+    "raw_data_sha256": "REQUIRED",
+    "data_origin": "MEASURED",
+    "status": "UNVERIFIED"
+  },
+  "allowed_data_origins": ["MEASURED", "SIMULATED", "ESTIMATED", "SYNTHETIC"],
+  "policy": {
+    "never_conflate_origins": true,
+    "calibration_required_for_pass": true,
+    "vuc_independent_verification_required": true
+  },
+  "limitations": ["interface fixture only; no hardware driver or validated sensor is included"]
+}
